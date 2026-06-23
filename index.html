@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Urbaser Sumeet IEC</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:       #f0f4f8;
+  --white:    #ffffff;
+  --border:   #dde3ed;
+  --accent:   #1a56db;
+  --accent-l: #e8f0fe;
+  --accent2:  #0e9f6e;
+  --accent2-l:#d5f5e3;
+  --danger:   #e02424;
+  --danger-l: #fde8e8;
+  --text:     #111928;
+  --text2:    #374151;
+  --muted:    #6b7280;
+  --radius:   14px;
+  --shadow:   0 1px 4px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.05);
+  --font:     'Inter', sans-serif;
+  --mono:     'JetBrains Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+/* ── Header ── */
+.app-header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.logo-img {
+  height: 42px;
+  width: auto;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.header-text h1 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.header-text p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.gps-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--accent-l);
+  border-radius: 99px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gps-badge .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+
+.gps-badge .dot.active {
+  background: var(--accent2);
+  box-shadow: 0 0 0 2px var(--accent2-l);
+}
+
+.gps-badge.gps-ok {
+  background: var(--accent2-l);
+  color: var(--accent2);
+}
+
+.gps-badge.gps-fail {
+  background: var(--danger-l);
+  color: var(--danger);
+}
+
+/* ── Page body ── */
+.page-body {
+  padding: 14px 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Info strip (timestamp + GPS) ── */
+.info-strip {
+  display: flex;
+  gap: 10px;
+}
+
+.info-box {
+  flex: 1;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+
+.info-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 5px;
+}
+
+.info-value {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+#gps-coords-text { color: var(--accent2); font-size: 11px; }
+
+/* ── Card ── */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(to right, #f8faff, var(--white));
+}
+
+.card-icon {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: var(--accent-l);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.card-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.card-body {
+  padding: 16px;
+}
+
+/* ── Fields ── */
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+
+.field label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+
+.field label .req { color: var(--danger); font-size: 15px; line-height: 1; }
+
+.field select,
+.field input[type='text'],
+.field textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath fill='%236b7280' d='M7 9L0 0h14z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.field select:focus,
+.field input[type='text']:focus,
+.field textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(26,86,219,0.1);
+  background: var(--white);
+}
+
+.field select.filled {
+  border-color: var(--accent2);
+  background-color: var(--white);
+}
+
+.field select:disabled { opacity: 0.4; cursor: not-allowed; }
+.field textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
+
+/* 2-col grid for dropdowns */
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* ── Camera ── */
+.camera-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1c1f2e;
+  aspect-ratio: 4/3;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #3a3f55;
+  margin-bottom: 12px;
+}
+
+#video { width:100%; height:100%; object-fit:cover; display:none; }
+#preview-canvas { width:100%; height:100%; object-fit:cover; display:none; }
+
+.cam-placeholder {
+  text-align: center;
+  color: #7b83a0;
+  padding: 16px;
+}
+
+.cam-placeholder .cam-icon { font-size: 44px; margin-bottom: 8px; }
+.cam-placeholder p { font-size: 13px; }
+.cam-placeholder small { font-size: 11px; opacity: 0.6; margin-top: 4px; display:block; }
+
+.cam-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-cam {
+  flex: 1;
+  padding: 13px 8px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s;
+  font-family: var(--font);
+}
+
+.btn-cam:active { transform: scale(0.96); }
+.btn-cam:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-start  { background: var(--accent-l); color: var(--accent); border: 1.5px solid rgba(26,86,219,0.2); }
+.btn-snap   { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(26,86,219,0.3); }
+.btn-retake { background: var(--bg); color: var(--text2); border: 1.5px solid var(--border); }
+
+/* ── Submit button ── */
+.btn-submit {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--accent), #3b5bdb);
+  border: none;
+  border-radius: 13px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: var(--font);
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 14px rgba(26,86,219,0.35);
+  transition: all 0.18s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-submit:active { transform: scale(0.98); }
+.btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Success banner ── */
+#success-banner {
+  display: none;
+  background: var(--accent2-l);
+  border: 1.5px solid var(--accent2);
+  border-radius: 13px;
+  padding: 18px 20px;
+  text-align: center;
+  animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes popIn {
+  from { opacity:0; transform:scale(0.9); }
+  to   { opacity:1; transform:scale(1); }
+}
+
+#success-banner .check { font-size: 36px; margin-bottom: 8px; }
+#success-banner h3 { font-size: 17px; font-weight: 800; color: var(--accent2); margin-bottom: 4px; }
+#success-banner p  { font-size: 13px; color: #065f46; }
+
+/* ── Toast ── */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--white);
+  border-radius: 12px;
+  padding: 13px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  z-index: 9999;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  border: 1.5px solid var(--border);
+}
+
+#toast.show    { transform: translateX(-50%) translateY(0); }
+#toast.success { border-color: var(--accent2); color: var(--accent2); background: var(--accent2-l); }
+#toast.error   { border-color: var(--danger);  color: var(--danger);  background: var(--danger-l); }
+
+/* ── Spinner ── */
+.spinner {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border: 2.5px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="app-header">
+  <img src="data:image/png;base64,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" alt="Urbaser Sumeet" class="logo-img" />
+  <div class="header-text">
+    <h1>IEC Data Collection</h1>
+    <p>GPS-tagged photo submissions</p>
+  </div>
+  <div class="gps-badge" id="gps-badge">
+    <span class="dot" id="gps-dot"></span>
+    <span id="gps-pill-text">GPS…</span>
+  </div>
+</div>
+
+<form id="capture-form" onsubmit="handleSubmit(event)">
+<div class="page-body">
+
+  <!-- Timestamp + GPS -->
+  <div class="info-strip">
+    <div class="info-box">
+      <div class="info-label">🕐 Timestamp</div>
+      <div class="info-value" id="ts-display">—</div>
+    </div>
+    <div class="info-box">
+      <div class="info-label">📍 GPS</div>
+      <div class="info-value" id="gps-coords-text">Locating…</div>
+    </div>
+  </div>
+
+  <!-- Zone / Ward / Route / Type -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🗺️</div>
+      <div>
+        <div class="card-title">Area Details</div>
+        <div class="card-sub">Select zone, ward, route and type</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>Zone <span class="req">*</span></label>
+          <select id="zone-select" required onchange="onZoneChange()">
+            <option value="">— Zone —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ward <span class="req">*</span></label>
+          <select id="ward-select" required disabled onchange="onWardChange()">
+            <option value="">— Ward —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Route <span class="req">*</span></label>
+          <select id="route-select" required disabled>
+            <option value="">— Route —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Door No</label>
+          <input type="text" id="type-select" placeholder="Enter Door No" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📷</div>
+      <div>
+        <div class="card-title">Photo Capture</div>
+        <div class="card-sub">GPS + timestamp watermark added automatically</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="camera-wrap">
+        <div class="cam-placeholder" id="cam-placeholder">
+          <div class="cam-icon">📸</div>
+          <p>Tap <strong>Open Camera</strong> to begin</p>
+          <small>Watermark with GPS &amp; time will be burned in</small>
+        </div>
+        <video id="video" autoplay playsinline></video>
+        <canvas id="preview-canvas"></canvas>
+      </div>
+      <div class="cam-controls">
+        <button type="button" class="btn-cam btn-start" id="btn-start" onclick="startCamera()">📷 Open Camera</button>
+        <button type="button" class="btn-cam btn-snap"  id="btn-snap"  onclick="snapPhoto()" disabled>⚡ Capture</button>
+        <button type="button" class="btn-cam btn-retake" id="btn-retake" onclick="retakePhoto()" style="display:none">↩ Retake</button>
+      </div>
+      <canvas id="watermark-canvas" style="display:none"></canvas>
+    </div>
+  </div>
+
+  <!-- Remarks -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">📝</div>
+      <div>
+        <div class="card-title">Remarks</div>
+        <div class="card-sub">Optional observations</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <textarea id="remarks" placeholder="Enter any remarks or observations…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success banner (hidden until submit) -->
+  <div id="success-banner">
+    <div class="check">✅</div>
+    <h3>Submitted Successfully!</h3>
+    <p>Saved!</p>
+  </div>
+
+  <!-- Submit -->
+  <button type="submit" class="btn-submit" id="submit-btn">
+    🚀 Submit Entry
+  </button>
+
+</div>
+</form>
+
+<div id="toast"></div>
+
+<script>
+
+
+// ─── Constants ───────────────────────────────────────────
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwuPBToot8XEssger232JF5tDPKSK9hP3M3ygWU9U86qkmS_XRJdPOyQU7EhiLWQxY3MQ/exec';
+
+// ─── State ───────────────────────────────────────────────
+let gpsData = { lat: null, lng: null, accuracy: null };
+let gpsAddress = '';
+let photoDataUrl = null;
+let dropdownData = null;
+let videoStream = null;
+let lastZone = '';
+let lastWard = '';
+let lastRoute = '';
+
+// ─── Init ─────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  startTimestamp();
+  acquireGPS();
+  loadDropdowns();
+});
+
+// ─── Timestamp ────────────────────────────────────────────
+function startTimestamp() {
+  function update() {
+    const now = new Date();
+    document.getElementById('ts-display').textContent = now.toLocaleString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+    });
+  }
+  update();
+  setInterval(update, 1000);
+}
+
+// ─── GPS ─────────────────────────────────────────────────
+function acquireGPS() {
+  if (!navigator.geolocation) {
+    document.getElementById('gps-text').textContent = 'GPS not available';
+    document.getElementById('gps-pill-text').textContent = 'No GPS';
+    document.getElementById('gps-badge').classList.add('gps-fail');
+    return;
+  }
+  navigator.geolocation.watchPosition(pos => {
+    gpsData.lat      = pos.coords.latitude.toFixed(6);
+    gpsData.lng      = pos.coords.longitude.toFixed(6);
+    gpsData.accuracy = Math.round(pos.coords.accuracy);
+    document.getElementById('gps-dot').classList.add('active');
+    document.getElementById('gps-coords-text').textContent = `${gpsData.lat}, ${gpsData.lng}`;
+    document.getElementById('gps-pill-text').textContent = 'GPS ✓';
+    document.getElementById('gps-badge').classList.add('gps-ok');
+    reverseGeocode(gpsData.lat, gpsData.lng);
+  }, () => {
+    document.getElementById('gps-coords-text').textContent = '⚠️ Location access denied';
+    document.getElementById('gps-pill-text').textContent = 'No GPS';
+    document.getElementById('gps-badge').classList.add('gps-fail');
+    document.getElementById('gps-dot').style.background = 'var(--danger)';
+    gpsData.lat = null;
+    gpsData.lng = null;
+  }, { enableHighAccuracy: true, maximumAge: 5000 });
+}
+
+// ─── Reverse Geocode ─────────────────────────────────────
+async function reverseGeocode(lat, lng) {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+      { headers: { 'Accept-Language': 'en' } }
+    );
+    const data = await res.json();
+    if (data && data.display_name) {
+      // Build short address: road, suburb, city, state
+      const a = data.address || {};
+      const parts = [
+        a.house_number ? `${a.house_number}, ${a.road || ''}` : (a.road || a.pedestrian || a.footway || ''),
+        a.suburb || a.neighbourhood || a.village || '',
+        a.city || a.town || a.county || '',
+        a.state || '',
+        a.country || ''
+      ].filter(Boolean);
+      gpsAddress = parts.join(', ');
+
+      // Also show lat/lng + address in info box
+      document.getElementById('gps-coords-text').innerHTML =
+        `${lat}, ${lng}<br><span style="font-size:10px;color:var(--muted);font-family:var(--font);">${gpsAddress.substring(0, 60)}${gpsAddress.length > 60 ? '…' : ''}</span>`;
+    }
+  } catch(e) {
+    console.warn('Reverse geocode failed', e);
+  }
+}
+
+// ─── Load Dropdowns ───────────────────────────────────────
+// Your Apps Script: GET ?action=routes → [{Zone, Ward, Route}, ...]
+async function loadDropdowns() {
+  const url = SCRIPT_URL;
+
+  try {
+    const res  = await fetch(`${url}?action=routes`);
+    const rows = await res.json(); // [{Zone, Ward, Route}, ...]
+
+    dropdownData = { zones: [], wards: {}, routes: {} };
+
+    rows.forEach(r => {
+      const zone  = String(r.Zone).trim();
+      const ward  = String(r.Ward).trim();
+      const route = String(r.Route).trim();
+
+      if (!dropdownData.zones.includes(zone)) dropdownData.zones.push(zone);
+
+      if (!dropdownData.wards[zone]) dropdownData.wards[zone] = [];
+      if (!dropdownData.wards[zone].includes(ward)) dropdownData.wards[zone].push(ward);
+
+      const key = zone + '|' + ward;
+      if (!dropdownData.routes[key]) dropdownData.routes[key] = [];
+      if (!dropdownData.routes[key].includes(route)) dropdownData.routes[key].push(route);
+    });
+
+    populateZones(dropdownData.zones);
+    showToast(`✓ ${rows.length} routes loaded`, 'success');
+  } catch (err) {
+    showToast('Failed to load dropdowns — retrying…', 'error');
+    console.error(err);
+    // Auto-retry once after 3s
+    setTimeout(loadDropdowns, 3000);
+  }
+}
+
+function populateZones(zones) {
+  const sel = document.getElementById('zone-select');
+  sel.innerHTML = '<option value="">— Select Zone —</option>';
+  [...zones].sort((a, b) => Number(a) - Number(b)).forEach(z => {
+    sel.innerHTML += `<option value="${z}">${z}</option>`;
+  });
+}
+
+function onZoneChange() {
+  const el = document.getElementById('zone-select');
+  el.classList.toggle('filled', !!el.value);
+  const zone     = document.getElementById('zone-select').value;
+  const wardSel  = document.getElementById('ward-select');
+  const routeSel = document.getElementById('route-select');
+
+  wardSel.innerHTML  = '<option value="">— Select Ward —</option>';
+  routeSel.innerHTML = '<option value="">— Select Route —</option>';
+  wardSel.disabled  = true;
+  routeSel.disabled = true;
+
+  if (!zone || !dropdownData) return;
+  const wards = dropdownData.wards[zone] || [];
+  [...wards].sort((a, b) => Number(a) - Number(b)).forEach(w => {
+    wardSel.innerHTML += `<option value="${w}">${w}</option>`;
+  });
+  wardSel.disabled = false;
+}
+
+function onWardChange() {
+  const el = document.getElementById('ward-select');
+  el.classList.toggle('filled', !!el.value);
+  const zone     = document.getElementById('zone-select').value;
+  const ward     = document.getElementById('ward-select').value;
+  const routeSel = document.getElementById('route-select');
+
+  routeSel.innerHTML = '<option value="">— Select Route —</option>';
+  routeSel.disabled  = true;
+
+  if (!zone || !ward || !dropdownData) return;
+  const key    = zone + '|' + ward;
+  const routes = dropdownData.routes[key] || [];
+  [...routes].sort((a, b) => Number(a) - Number(b)).forEach(r => {
+    routeSel.innerHTML += `<option value="${r}">${r}</option>`;
+  });
+  routeSel.disabled = false;
+}
+
+// ─── Camera ──────────────────────────────────────────────
+async function startCamera() {
+  try {
+    videoStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } }
+    });
+    const video = document.getElementById('video');
+    video.srcObject = videoStream;
+    video.style.display = 'block';
+    document.getElementById('cam-placeholder').style.display  = 'none';
+    document.getElementById('preview-canvas').style.display   = 'none';
+    document.getElementById('btn-start').style.display        = 'none';
+    document.getElementById('btn-snap').disabled              = false;
+    document.getElementById('btn-retake').style.display       = 'none';
+    photoDataUrl = null;
+  } catch (err) {
+    showToast('Camera access denied or unavailable', 'error');
+  }
+}
+
+// ─── OSM Tile helpers ────────────────────────────────────
+// Convert lat/lng → OSM tile x,y at given zoom
+function latLngToTile(lat, lng, zoom) {
+  const n = Math.pow(2, zoom);
+  const x = Math.floor((lng + 180) / 360 * n);
+  const latRad = lat * Math.PI / 180;
+  const y = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
+  return { x, y };
+}
+
+// Pixel offset of lat/lng within the tile grid (for precise pin placement)
+function latLngToPixel(lat, lng, zoom, tileX, tileY, tileSize) {
+  const n   = Math.pow(2, zoom);
+  const px  = (lng + 180) / 360 * n * tileSize - tileX * tileSize;
+  const latR= lat * Math.PI / 180;
+  const py  = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n * tileSize - tileY * tileSize;
+  return { px, py };
+}
+
+// Fetch a tile via fetch() API (handles CORS better than <img> crossOrigin)
+// and convert to ImageBitmap for drawing on canvas
+function loadTile(z, x, y) {
+  // Rotate across a/b/c subdomains
+  const srv = ['a','b','c'][(x + y) % 3];
+  const url = `https://${srv}.tile.openstreetmap.org/${z}/${x}/${y}.png`;
+  return fetch(url)
+    .then(r => {
+      if (!r.ok) return null;
+      return r.blob();
+    })
+    .then(blob => blob ? createImageBitmap(blob) : null)
+    .catch(() => null);
+}
+
+// Renders a 3×3 grid of OSM tiles centred on lat/lng into an offscreen canvas
+// Returns { canvas, pinX, pinY } — pinX/Y are pixel coords of the location within canvas
+async function loadMapImage(lat, lng) {
+  if (!lat || lat === 'N/A') return null;
+
+  const zoom     = 15;
+  const tileSize = 256;
+  const grid     = 3;
+
+  const centre = latLngToTile(parseFloat(lat), parseFloat(lng), zoom);
+
+  // Load 3×3 grid of tiles around the centre tile
+  const promises = [];
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      promises.push(loadTile(zoom, centre.x + dx, centre.y + dy));
+    }
+  }
+
+  const tiles = await Promise.all(promises);
+  if (tiles.every(t => t === null)) return null;
+
+  // Stitch tiles onto offscreen canvas
+  const full = new OffscreenCanvas(tileSize * grid, tileSize * grid);
+  const fCtx = full.getContext('2d');
+
+  tiles.forEach((tile, i) => {
+    if (!tile) return;
+    const col = i % grid;
+    const row = Math.floor(i / grid);
+    fCtx.drawImage(tile, col * tileSize, row * tileSize, tileSize, tileSize);
+  });
+
+  // Where is the lat/lng pin within the full stitched canvas?
+  const topLeftTileX = centre.x - 1;
+  const topLeftTileY = centre.y - 1;
+  const { px, py } = latLngToPixel(
+    parseFloat(lat), parseFloat(lng), zoom,
+    topLeftTileX, topLeftTileY, tileSize
+  );
+
+  // Crop a 512×512 square centred on the pin
+  const cropSize = tileSize * 2;
+  const cropX = Math.round(Math.max(0, px - cropSize / 2));
+  const cropY = Math.round(Math.max(0, py - cropSize / 2));
+
+  // Convert OffscreenCanvas to regular canvas for drawImage compatibility
+  const cropped = document.createElement('canvas');
+  cropped.width  = cropSize;
+  cropped.height = cropSize;
+  cropped.getContext('2d').drawImage(full, cropX, cropY, cropSize, cropSize, 0, 0, cropSize, cropSize);
+
+  return { canvas: cropped, pinX: cropSize / 2, pinY: cropSize / 2 };
+}
+
+async function snapPhoto() {
+  const video   = document.getElementById('video');
+  const wCanvas = document.getElementById('watermark-canvas');
+  const preview = document.getElementById('preview-canvas');
+
+  wCanvas.width  = video.videoWidth  || 1280;
+  wCanvas.height = video.videoHeight || 960;
+  const ctx = wCanvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, wCanvas.width, wCanvas.height);
+
+  // Stop stream early so UI feels snappy
+  if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+
+  document.getElementById('btn-snap').disabled        = true;
+  document.getElementById('btn-snap').innerHTML       = '<span class="spinner"></span> Processing…';
+
+  // Fetch map tile (with GPS pin) from OSM
+  const mapImg = await loadMapImage(gpsData.lat, gpsData.lng);
+
+  drawWatermark(ctx, wCanvas.width, wCanvas.height, mapImg);
+
+  preview.width  = wCanvas.width;
+  preview.height = wCanvas.height;
+  preview.getContext('2d').drawImage(wCanvas, 0, 0);
+  preview.style.display = 'block';
+  video.style.display   = 'none';
+
+  document.getElementById('btn-snap').innerHTML       = '⚡ Capture';
+  document.getElementById('btn-retake').style.display = 'flex';
+
+  photoDataUrl = wCanvas.toDataURL('image/jpeg', 0.88);
+}
+
+function drawWatermark(ctx, w, h, mapImg) {
+  const now  = new Date();
+  const ts   = now.toLocaleString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+  });
+  const latStr = (gpsData.lat && gpsData.lat !== 'N/A') ? `${gpsData.lat}° N` : 'GPS N/A';
+  const lngStr = (gpsData.lng && gpsData.lng !== 'N/A') ? `${gpsData.lng}° E` : '';
+
+  const zone  = document.getElementById('zone-select').value;
+  const ward  = document.getElementById('ward-select').value;
+  const route = document.getElementById('route-select').value;
+
+  // ── Right-side text watermark ──────────────────────────
+  const lines = [ts, `${latStr}  ${lngStr}`.trim()];
+  if (gpsAddress) {
+    // Split address into max 35-char lines
+    const words = gpsAddress.split(', ');
+    let line = '';
+    for (const word of words) {
+      if ((line + word).length > 35) {
+        if (line) lines.push(line.replace(/,\s*$/, ''));
+        line = word + ', ';
+      } else {
+        line += word + ', ';
+      }
+    }
+    if (line) lines.push(line.replace(/,\s*$/, ''));
+  }
+  if (zone) lines.push(`Zone ${zone}  Ward ${ward}  Route ${route}`);
+
+  const fontSize = Math.max(14, Math.round(w * 0.022));
+  ctx.font = `bold ${fontSize}px 'JetBrains Mono', monospace`;
+
+  const pad    = 12;
+  const lineH  = fontSize * 1.5;
+  const blockH = lines.length * lineH + pad * 2;
+  const maxW   = Math.max(...lines.map(l => ctx.measureText(l).width));
+  const boxW   = maxW + pad * 2;
+  const tx = w - boxW - 10;
+  const ty = h - blockH - 10;
+
+  ctx.fillStyle = 'rgba(0,0,0,0.62)';
+  ctx.beginPath();
+  ctx.roundRect(tx, ty, boxW, blockH, 6);
+  ctx.fill();
+
+  ctx.fillStyle = '#38d9a9';
+  lines.forEach((line, i) => {
+    ctx.fillText(line, tx + pad, ty + pad + fontSize + i * lineH);
+  });
+
+  // ── Bottom-left mini-map with pin ─────────────────────
+  const mapSize   = Math.round(Math.min(w, h) * 0.24);
+  const mapMargin = 10;
+  const mx = mapMargin;
+  const my = h - mapSize - mapMargin;
+  const radius = 10;
+
+  if (mapImg && mapImg.canvas) {
+    // White border frame
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.beginPath();
+    ctx.roundRect(mx - 3, my - 3, mapSize + 6, mapSize + 6, radius + 2);
+    ctx.fill();
+
+    // Clip to rounded rect and draw the stitched OSM tile canvas
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(mx, my, mapSize, mapSize, radius);
+    ctx.clip();
+    ctx.drawImage(mapImg.canvas, 0, 0, mapImg.canvas.width, mapImg.canvas.height, mx, my, mapSize, mapSize);
+    ctx.restore();
+
+    // Scale pin position from tile canvas coords → drawn mapSize
+    const scaleX = mapSize / mapImg.canvas.width;
+    const scaleY = mapSize / mapImg.canvas.height;
+    const pinX   = mx + mapImg.pinX * scaleX;
+    const pinY   = my + mapImg.pinY * scaleY;
+    const pinR   = Math.max(7, mapSize * 0.075);
+
+    // Pin drop-shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(pinX + 2, pinY + pinR * 1.9 + 2, pinR * 0.65, pinR * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pin teardrop body
+    ctx.fillStyle = '#e63946';
+    ctx.beginPath();
+    ctx.arc(pinX, pinY - pinR * 0.3, pinR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(pinX - pinR * 0.55, pinY - pinR * 0.3 + pinR * 0.75);
+    ctx.lineTo(pinX + pinR * 0.55, pinY - pinR * 0.3 + pinR * 0.75);
+    ctx.lineTo(pinX, pinY + pinR * 1.6);
+    ctx.closePath();
+    ctx.fill();
+
+    // White inner dot
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(pinX, pinY - pinR * 0.3, pinR * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+
+    // OSM attribution label
+    const labelFs = Math.max(9, Math.round(mapSize * 0.08));
+    ctx.font = `500 ${labelFs}px 'Inter', sans-serif`;
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.textAlign = 'center';
+    // small dark badge
+    const lblW = ctx.measureText('© OpenStreetMap').width + 10;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(mx + mapSize/2 - lblW/2, my + mapSize - labelFs - 8, lblW, labelFs + 6);
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillText('© OpenStreetMap', mx + mapSize / 2, my + mapSize - 6);
+    ctx.textAlign = 'left';
+
+  } else if (gpsData.lat && gpsData.lat !== 'N/A') {
+    // Tiles failed — show coords-only fallback box
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.beginPath();
+    ctx.roundRect(mx, my, mapSize, mapSize, radius);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.font = `bold ${Math.round(mapSize * 0.16)}px 'Inter', sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('📍', mx + mapSize / 2, my + mapSize * 0.45);
+    ctx.font = `bold ${Math.round(mapSize * 0.1)}px 'JetBrains Mono', monospace`;
+    ctx.fillStyle = '#38d9a9';
+    ctx.fillText(gpsData.lat, mx + mapSize / 2, my + mapSize * 0.62);
+    ctx.fillText(gpsData.lng, mx + mapSize / 2, my + mapSize * 0.75);
+    ctx.textAlign = 'left';
+  }
+}
+
+function retakePhoto() {
+  document.getElementById('preview-canvas').style.display  = 'none';
+  document.getElementById('cam-placeholder').style.display = 'block';
+  document.getElementById('btn-start').style.display       = 'flex';
+  document.getElementById('btn-retake').style.display      = 'none';
+  document.getElementById('btn-snap').disabled             = true;
+  photoDataUrl = null;
+}
+
+// ─── Submit ──────────────────────────────────────────────
+// Your doPost expects: { zone, ward, route, type, remarks, photo (base64 dataURL) }
+// and returns plain text 'OK'
+async function handleSubmit(e) {
+  e.preventDefault();
+
+  if (!gpsData.lat || gpsData.lat === 'N/A') {
+    showToast('⚠️ GPS not acquired. Please wait for location fix.', 'error');
+    return;
+  }
+  if (!photoDataUrl) { showToast('Please capture a photo first', 'error'); return; }
+
+  const url = localStorage.getItem('scriptUrl') || SCRIPT_URL;
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Submitting…';
+
+  const payload = {
+    zone:    document.getElementById('zone-select').value,
+    ward:    document.getElementById('ward-select').value,
+    route:   document.getElementById('route-select').value,
+    type:    document.getElementById('type-select').value,
+    remarks: document.getElementById('remarks').value,
+    photo:   photoDataUrl   // matches d.photo in your doPost
+  };
+
+  try {
+    const res  = await fetch(url, { method: 'POST', body: JSON.stringify(payload) });
+    const text = await res.text();
+
+    if (text.trim() === 'OK') {
+
+  lastZone = document.getElementById('zone-select').value;
+  lastWard = document.getElementById('ward-select').value;
+  lastRoute = document.getElementById('route-select').value;
+
+  showSuccessBanner();
+  resetForm();
+} else {
+      throw new Error(text || 'Unexpected response');
+    }
+  } catch (err) {
+    showToast('Submission failed: ' + err.message, 'error');
+    console.error(err);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Submit Entry';
+}
+
+function resetForm() {
+
+  // Restore previous Zone
+  document.getElementById('zone-select').value = lastZone;
+
+  if (lastZone) {
+
+    onZoneChange();
+
+    setTimeout(() => {
+
+      document.getElementById('ward-select').value = lastWard;
+
+      if (lastWard) {
+
+        onWardChange();
+
+        setTimeout(() => {
+
+          document.getElementById('route-select').value = lastRoute;
+
+        }, 50);
+
+      }
+
+    }, 50);
+
+  } else {
+
+    document.getElementById('zone-select').value = '';
+
+    document.getElementById('ward-select').innerHTML =
+      '<option value="">— Select Ward —</option>';
+
+    document.getElementById('ward-select').disabled = true;
+
+    document.getElementById('route-select').innerHTML =
+      '<option value="">— Select Route —</option>';
+
+    document.getElementById('route-select').disabled = true;
+  }
+
+  document.getElementById('type-select').value = '';
+  document.getElementById('remarks').value = '';
+
+  photoDataUrl = null;
+
+  retakePhoto();
+}
+
+
+function validateStep2() {
+  const zone  = document.getElementById('zone-select').value;
+  const ward  = document.getElementById('ward-select').value;
+  const route = document.getElementById('route-select').value;
+  const type  = document.getElementById('type-select').value;
+  if (!zone || !ward || !route || !type) {
+    showToast('Please fill in all fields', 'error');
+    return;
+  }
+  goStep(3);
+}
+
+function validateStep3() {
+  if (!photoDataUrl) {
+    showToast('Please capture a photo first', 'error');
+    return;
+  }
+  goStep(4);
+}
+
+function buildSummary() {
+  const zone   = document.getElementById('zone-select').value;
+  const ward   = document.getElementById('ward-select').value;
+  const route  = document.getElementById('route-select').value;
+  const type   = document.getElementById('type-select').value;
+  const ts     = document.getElementById('ts-display').textContent;
+  const gps    = document.getElementById('gps-coords-text').textContent;
+
+  document.getElementById('summary-body').innerHTML = `
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;">
+      <span style="color:var(--muted);">🕐 Time</span>      <strong>${ts}</strong>
+      <span style="color:var(--muted);">📍 GPS</span>       <strong style="font-family:var(--mono);font-size:12px;">${gps}</strong>
+      <span style="color:var(--muted);">🗺 Zone</span>      <strong>${zone}</strong>
+      <span style="color:var(--muted);">🏘 Ward</span>      <strong>${ward}</strong>
+      <span style="color:var(--muted);">🛣 Route</span>     <strong>${route}</strong>
+      <span style="color:var(--muted);">🏷 Type</span>      <strong>${type}</strong>
+      <span style="color:var(--muted);">📷 Photo</span>     <strong style="color:var(--accent2);">✓ Captured</strong>
+    </div>
+  `;
+}
+
+function startNewEntry() {
+  document.getElementById('success-screen').style.display = 'none';
+  document.getElementById('capture-form').style.display   = 'block';
+  document.querySelectorAll('.steps-bar, .section-panel').forEach(el => {
+    if (el.classList.contains('steps-bar')) el.style.display = 'flex';
+  });
+  goStep(1);
+  resetForm();
+}
+
+// ─── Toast ───────────────────────────────────────────────
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 3200);
+}
+
+
+
+// ─── Success banner ───────────────────────────────────────
+function showSuccessBanner() {
+  const banner = document.getElementById('success-banner');
+  banner.style.display = 'block';
+  banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => { banner.style.display = 'none'; }, 4000);
+}
+</script>
+</body>
+</html>
